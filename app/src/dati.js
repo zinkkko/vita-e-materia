@@ -102,3 +102,11 @@ export function corrisponde(v, f) {
   }
   return true;
 }
+
+// Minuti di lettura della notizia intera (parte semplice + dettagli tecnici), a 200 parole al minuto.
+export function paroleDi(v) {
+  const pezzi = [titoloDi(v), v.semplice, v.titolo_semplice ? v.titolo : "", v.sommario, v.tecnico,
+    ...(v.dati || []).map((d) => d.v + " " + d.k)];
+  return testo(pezzi.filter(Boolean).join(" ")).split(/\s+/).filter(Boolean).length;
+}
+export function minutiDi(v) { return Math.max(1, Math.round(paroleDi(v) / 200)); }

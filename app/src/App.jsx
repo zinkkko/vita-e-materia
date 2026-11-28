@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { AnimatePresence, LayoutGroup, motion, useScroll, useMotionValueEvent } from "framer-motion";
-import { MATERIE, ORDINE, materia, dataLunga, dataTestata, titoloDi, testo, eNature, unaPerMateria, corrisponde, prepara } from "./dati.js";
+import { AnimatePresence, LayoutGroup, motion, useScroll, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { MATERIE, ORDINE, materia, dataLunga, dataTestata, titoloDi, testo, eNature, unaPerMateria, corrisponde, prepara, minutiDi } from "./dati.js";
 import { Foto, Credito, Meta, Ricco, Carta, comparsa, MORBIDO } from "./pezzi.jsx";
 import Lettore from "./Lettore.jsx";
 import { Cerca, Luna, Sole, Freccia, Su, Sinistra, Destra, Giu, Chiudi } from "./icone.jsx";
@@ -171,10 +171,17 @@ function Marchio() {
 }
 
 /* ---------- copertina: testata del giornale + notizia d'apertura ---------- */
+const CASCATA = { nascosto: {}, visibile: { transition: { staggerChildren: 0.1, delayChildren: 0.12 } } };
+const sfoca = (y, fermo) => fermo
+  ? { nascosto: { opacity: 0 }, visibile: { opacity: 1, transition: { duration: 0.3 } } }
+  : { nascosto: { opacity: 0, y, filter: "blur(8px)" },
+      visibile: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease: MORBIDO } } };
+
 function Copertina({ arch, voci, prima, resto, foto, apri }) {
   const k = materia(prima), t = titoloDi(prima);
   const breve = resto.slice(0, 4);
   const materie = new Set(voci.map((v) => v.dominio)).size;
+  const fermo = useReducedMotion();
   return (
     <section className="contenitore copertina" aria-label="In primo piano">
       <motion.div className="frontespizio" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: MORBIDO }}>
@@ -184,20 +191,30 @@ function Copertina({ arch, voci, prima, resto, foto, apri }) {
       </motion.div>
 
       <div className="apertura">
+        {/* Impaginazione ispirata a "Editorial Image Hero" di 21st.dev: foto larga che sfuma,
+            occhiello a sinistra, titolo e testo a destra, comparsa a cascata. */}
         <motion.a className="apertura-storia" href={"#" + prima.id} data-k={k}
           onClick={(e) => { e.preventDefault(); apri(prima.id); }}
-          initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1, ease: MORBIDO }}>
-          <Foto id={prima.id} k={k} foto={foto} alt={testo(t)} subito className="apertura-foto" />
+          variants={CASCATA} initial="nascosto" animate="visibile">
+          <motion.div variants={sfoca(-16, fermo)}>
+            <Foto id={prima.id} k={k} foto={foto} alt={testo(t)} subito className="apertura-foto" />
+          </motion.div>
           <div className="apertura-testo">
-            <Meta v={prima} anno={false} />
-            <Ricco as="h2" html={t} />
-            <Ricco as="p" className="apertura-semplice" html={prima.semplice} />
-            <span className="leggi">Leggi la notizia <Freccia width="18" height="18" /></span>
+            <motion.div className="apertura-lato" variants={sfoca(12, fermo)}>
+              <p className="occhiello">In apertura</p>
+              <Meta v={prima} anno={false} />
+              <p className="tempo-lettura">{minutiDi(prima)} min di lettura</p>
+            </motion.div>
+            <motion.div className="apertura-corpo" variants={sfoca(12, fermo)}>
+              <Ricco as="h2" html={t} />
+              <Ricco as="p" className="apertura-semplice" html={prima.semplice} />
+              <span className="leggi">Leggi la notizia <Freccia width="18" height="18" /></span>
+            </motion.div>
           </div>
         </motion.a>
 
         <motion.aside className="in-breve" aria-label="Altre notizie di oggi"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.25 }}>
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.35 }}>
           <h2 className="occhiello">Anche oggi</h2>
           <ol>
             {breve.map((v, i) => {

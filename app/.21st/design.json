@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "project": {
+    "name": "vita-e-materia",
+    "productType": "editorial science news site (Italian)",
+    "stack": [
+      "react",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/stile.css"
+    ],
+    "components": [],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light+dark",
+    "colors": {},
+    "typography": {
+      "headings": "Newsreader",
+      "body": "Roboto",
+      "data": "Roboto Mono"
+    },
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Plain CSS with tokens in src/stile.css (no Tailwind/shadcn)",
+      "framer-motion, respect reduced motion",
+      "Data is fetched at runtime from ../dati/*.json"
+    ],
+    "avoid": [
+      "Editing dati/, foto/ or the built index.html/assets by hand"
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-11-28",
+      "choice": "Opening story laid out like 21st Editorial Image Hero (felipemenezes098/hero-07): wide 9:4 photo with bottom fade, side column with meta and reading time, serif headline on the right, staggered blur reveal"
+    },
+    {
+      "date": "2026-11-28",
+      "choice": "Reader shows a reading progress bar adapted from 21st Reading Progress (ddoemonn/reading-progress), in the topic tint"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-11-28T18:02:39.264Z"
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { motion, useDragControls } from "framer-motion";
-import { MATERIE, materia, titoloDi, testo } from "./dati.js";
+import { MATERIE, materia, titoloDi, testo, minutiDi } from "./dati.js";
+import Progresso from "./Progresso.jsx";
 import { Foto, Credito, Meta, Ricco, MORBIDO } from "./pezzi.jsx";
 import { Chiudi, Esterno } from "./icone.jsx";
 
@@ -47,6 +48,7 @@ export default function Lettore({ v, foto, vicini, apri, chiudi, telefono }) {
         <header className="l-barra" onPointerDown={(e) => { if (telefono && !e.target.closest("button")) trascina.start(e); }}>
           <span className="maniglia" aria-hidden="true" />
           <span className="materia" data-k={k}>{MATERIE[k].nome}</span>
+          <Progresso scorri={scorri} minuti={minutiDi(v)} chiave={v.id} />
           <button ref={bottone} className="icona" type="button" onClick={chiudi} aria-label="Chiudi la notizia"><Chiudi /></button>
         </header>
         <div className="l-scorri" ref={scorri}>
